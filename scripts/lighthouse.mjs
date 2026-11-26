@@ -20,7 +20,8 @@ const rows = [];
 for (const p of pages) {
   const runs = [];
   for (let i = 0; i < 3; i++) {
-    const r = await lighthouse(base + p, { port: chrome.port, output: 'json', logLevel: 'error', onlyCategories: ['performance', 'accessibility', 'best-practices', 'seo'] });
+    // Third-party calls (the live Sarvesh endpoint) are blocked so the budget measures only this site.
+    const r = await lighthouse(base + p, { port: chrome.port, output: 'json', logLevel: 'error', onlyCategories: ['performance', 'accessibility', 'best-practices', 'seo'], blockedUrlPatterns: ['*sarveshanalytics.com*', '*challenges.cloudflare.com*'] });
     runs.push(r.lhr);
   }
   // Median run by performance score, to damp noise on shared machines.
@@ -36,10 +37,14 @@ for (const p of pages) {
     cls: Number(a['cumulative-layout-shift'].numericValue.toFixed(3)),
     tbt: Math.round(a['total-blocking-time'].numericValue) + 'ms',
     kb: Math.round(a['total-byte-weight'].numericValue / 1024),
+    failing: ['accessibility', 'seo', 'best-practices'].flatMap((c) => lhr.categories[c].auditRefs)
+      .map((r) => a[r.id]).filter((x) => x && x.score === 0)
+      .map((x) => `${x.id} (${(x.details?.items || []).map((i) => i.node?.selector).filter(Boolean).slice(0, 3).join('; ')})`),
   });
 }
 await chrome.kill();
-console.table(rows);
+console.table(rows.map(({ failing, ...r }) => r));
+for (const r of rows) if (r.failing.length) console.log(`${r.page} failing: ${r.failing.join(' | ')}`);
 if (out) writeFileSync(out, JSON.stringify(rows, null, 2));
 if (assert) {
   const misses = rows.flatMap((r) => [
