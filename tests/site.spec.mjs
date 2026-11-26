@@ -57,14 +57,15 @@ test('every internal link resolves', async ({ page, request }) => {
   for (const p of PAGES) {
     await page.goto(p);
     for (const href of await page.$$eval('a[href]', (as) => as.map((a) => a.getAttribute('href')))) {
-      if (href.startsWith('/daedalus/')) seen.add(href.split('#')[0]);
+      if (href.startsWith('/daedalus/')) seen.add(href.split(/[?#]/)[0]);
     }
   }
   for (const href of seen) {
     const r = await request.get(href.replace('/daedalus/', ''));
     expect(r.status(), href).toBe(200);
   }
-  expect(seen.size).toBeGreaterThanOrEqual(8);
+  // Every page is reachable from the site's own links (thanks/ is only reached by sending the form).
+  for (const p of PAGES.filter((x) => x !== 'thanks/')) expect(seen, `/daedalus/${p}`).toContain(`/daedalus/${p}`);
 });
 
 test('unknown pages show the 404 page', async ({ page }) => {
