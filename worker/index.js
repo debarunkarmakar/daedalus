@@ -82,6 +82,13 @@ async function contact(request, env) {
         ? Response.redirect(thanks, 303)
         : new Response(body.error, { status, headers: { 'content-type': 'text/plain; charset=utf-8' } });
 
+  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+  // Rate limit first, at Cloudflare's edge (binding FORM_LIMIT), so floods cost almost nothing.
+  if (env.FORM_LIMIT) {
+    const { success } = await env.FORM_LIMIT.limit({ key: ip });
+    if (!success) return reply(429, { ok: false, error: 'Too many messages. Please wait a minute and try again.' });
+  }
+
   let form;
   try {
     form = await request.formData();
@@ -98,12 +105,6 @@ async function contact(request, env) {
     return reply(422, { ok: false, error: 'Please give your name, company, a valid email and a message.' });
   }
 
-  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
-  // Rate limit at Cloudflare's edge (binding FORM_LIMIT): consistent, unlike a KV counter.
-  if (env.FORM_LIMIT) {
-    const { success } = await env.FORM_LIMIT.limit({ key: ip });
-    if (!success) return reply(429, { ok: false, error: 'Too many messages. Please wait a minute and try again.' });
-  }
 
   // Turnstile: proves a person sent it, usually without them seeing anything.
   if (env.TURNSTILE_SECRET) {
