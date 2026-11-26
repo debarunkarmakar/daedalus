@@ -323,5 +323,3 @@ section.first { border-top: 0; }
 @view-transition { navigation: auto; }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 
-/* Skip rendering work for sections until they approach the viewport. */
-main > section:not(.first) { content-visibility: auto; contain-intrinsic-size: auto 900px; }
