@@ -3,6 +3,8 @@
 //  - wrangler.api.jsonc: API only, for the GitHub Pages site (cross-origin, CORS allowlist).
 //  - wrangler.jsonc: same code plus the static site (same origin), for a custom domain later.
 
+import { EmailMessage } from 'cloudflare:email';
+
 const FIELDS = { name: 120, company: 160, email: 200, phone: 40, role: 120, interest: 40, message: 4000 };
 const REQUIRED = ['name', 'company', 'email', 'message'];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -26,6 +28,32 @@ export default {
     return new Response('Not found', { status: 404 });
   },
 };
+
+// Minimal RFC 5322 message: one UTF-8 text part, base64 body, encoded subject.
+function encodeHeader(v) {
+  return /^[\x20-\x7e]*$/.test(v) ? v : '=?UTF-8?B?' + b64(new TextEncoder().encode(v)) + '?=';
+}
+function b64(bytes) {
+  let s = '';
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s).replace(/.{76}/g, '$&\r\n');
+}
+function mime({ from, to, replyTo, subject, text }) {
+  const safe = (v) => String(v).replace(/[\r\n]/g, ' ');
+  return [
+    `From: ${safe(from)}`,
+    `To: ${safe(to)}`,
+    ...(replyTo ? [`Reply-To: ${safe(replyTo)}`] : []),
+    `Subject: ${encodeHeader(safe(subject))}`,
+    `Date: ${new Date().toUTCString()}`,
+    `Message-ID: <${crypto.randomUUID()}@daedalus>`,
+    'MIME-Version: 1.0',
+    'Content-Type: text/plain; charset=utf-8',
+    'Content-Transfer-Encoding: base64',
+    '',
+    b64(new TextEncoder().encode(text)),
+  ].join('\r\n');
+}
 
 function sameOrigin(request) {
   return request.headers.get('origin') === new URL(request.url).origin;
@@ -94,6 +122,28 @@ async function contact(request, env) {
   } catch (err) {
     console.error('enquiry store failed', err);
     return reply(500, { ok: false, error: 'Something went wrong on our side. Please try again.' });
+  }
+
+  // Email alert, off until a Daedalus domain is on Cloudflare Email Routing. Needs the send_email
+  // binding NOTIFY plus vars NOTIFY_FROM (an address on that domain) and NOTIFY_TO (a verified inbox).
+  if (env.NOTIFY && env.NOTIFY_FROM && env.NOTIFY_TO) {
+    try {
+      const text = [
+        `New enquiry from the Daedalus website`,
+        '',
+        `${data.name}${data.role ? ', ' + data.role : ''} at ${data.company}`,
+        `Email: ${data.email}${data.phone ? '   Phone: ' + data.phone : ''}`,
+        `Interest: ${data.interest || 'n/a'}   Country: ${record.country || 'n/a'}`,
+        '',
+        data.message,
+        '',
+        `Reference: ${key}`,
+      ].join('\n');
+      const raw = mime({ from: env.NOTIFY_FROM, to: env.NOTIFY_TO, replyTo: data.email, subject: `Enquiry: ${data.company} (${data.name})`, text });
+      await env.NOTIFY.send(new EmailMessage(env.NOTIFY_FROM, env.NOTIFY_TO, raw));
+    } catch (err) {
+      console.error('email alert failed', err);
+    }
   }
 
   // Optional: forward to a webhook (Slack, Telegram relay, CRM). Set NOTIFY_WEBHOOK as a secret.

@@ -6,6 +6,7 @@ Astro 7 static site plus a small Cloudflare Worker for the contact form.
 - Local preview with the form working: `node node_modules/wrangler/bin/wrangler.js dev --port 8795 --ip 127.0.0.1` (or the `daedalus` entry in `Desktop/.claude/launch.json`).
 - Live site: GitHub Pages at https://debarunkarmakar.github.io/daedalus/, deployed by `.github/workflows/pages.yml` on every push to `main`.
 - Contact form: `worker/index.js` runs as the `daedalus-api` Worker (`npm run deploy:api`, config `wrangler.api.jsonc`), storing enquiries in KV. The Pages build points the form at it through `CONTACT_ENDPOINT` in the workflow. Read enquiries with `npm run enquiries` (or `npm run enquiries -- 5`).
+- Email alerts (off until Daedalus has a domain): enable Cloudflare Email Routing on the domain, verify the inbox you want alerts in, then add to `wrangler.api.jsonc` a `send_email` binding `{ "name": "NOTIFY", "destination_address": "<your inbox>" }` and vars `NOTIFY_FROM` (e.g. enquiries@<domain>) and `NOTIFY_TO` (same inbox), and run `npm run deploy:api`.
 - Custom domain later on Cloudflare (instead of Pages): set the real domain in `src/data/site.js`, build with `SITE_URL=https://<domain> BASE_PATH=/ CONTACT_ENDPOINT=/api/contact`, then `npx wrangler deploy` (same KV namespace). Optional secret `NOTIFY_WEBHOOK` forwards each enquiry.
 
 Where things are:
