@@ -1,0 +1,15 @@
+{
+  // API-only Worker for the GitHub Pages site: receives the contact form and stores enquiries in KV.
+  // Deploy: npx wrangler deploy --config wrangler.api.jsonc
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "daedalus-api",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "kv_namespaces": [{ "binding": "ENQUIRIES", "id": "bcbb8cebb4ba49e299443d12c40ff41a" }],
+  "vars": {
+    "ALLOWED_ORIGINS": "https://debarunkarmakar.github.io",
+    "THANKS_URL": "https://debarunkarmakar.github.io/daedalus/thanks/"
+  },
+  "observability": { "enabled": true }
+}

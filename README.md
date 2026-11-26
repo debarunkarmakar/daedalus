@@ -4,7 +4,9 @@ Astro 7 static site plus a small Cloudflare Worker for the contact form.
 
 - `npm run build`: builds `dist/`.
 - Local preview with the form working: `node node_modules/wrangler/bin/wrangler.js dev --port 8795 --ip 127.0.0.1` (or the `daedalus` entry in `Desktop/.claude/launch.json`).
-- Deploy (not done yet): create the KV namespace (`npx wrangler kv namespace create ENQUIRIES`), put its id in `wrangler.jsonc`, set the real domain in `src/data/site.js`, then `npm run deploy`. Optional secret `NOTIFY_WEBHOOK` forwards each enquiry.
+- Live site: GitHub Pages at https://debarunkarmakar.github.io/daedalus/, deployed by `.github/workflows/pages.yml` on every push to `main`.
+- Contact form: `worker/index.js` runs as the `daedalus-api` Worker (`npm run deploy:api`, config `wrangler.api.jsonc`), storing enquiries in KV. The Pages build points the form at it through `CONTACT_ENDPOINT` in the workflow. Read enquiries with `npm run enquiries` (or `npm run enquiries -- 5`).
+- Custom domain later on Cloudflare (instead of Pages): set the real domain in `src/data/site.js`, build with `SITE_URL=https://<domain> BASE_PATH=/ CONTACT_ENDPOINT=/api/contact`, then `npx wrangler deploy` (same KV namespace). Optional secret `NOTIFY_WEBHOOK` forwards each enquiry.
 
 Where things are:
 

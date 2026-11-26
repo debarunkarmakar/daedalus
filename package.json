@@ -6,7 +6,9 @@
     "dev": "astro dev",
     "build": "astro build && node scripts/rebase.mjs",
     "preview": "wrangler dev --port 8795 --ip 127.0.0.1",
-    "deploy": "astro build && wrangler deploy"
+    "deploy": "astro build && wrangler deploy",
+    "deploy:api": "wrangler deploy --config wrangler.api.jsonc",
+    "enquiries": "node scripts/enquiries.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",

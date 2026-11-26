@@ -1,5 +1,7 @@
-// Daedalus site Worker. Static pages are served from ./dist by the assets binding;
-// this script only runs for /api/* (see run_worker_first in wrangler.jsonc).
+// Daedalus Worker.
+// Two ways to run it:
+//  - wrangler.api.jsonc: API only, for the GitHub Pages site (cross-origin, CORS allowlist).
+//  - wrangler.jsonc: same code plus the static site (same origin), for a custom domain later.
 
 const FIELDS = { name: 120, company: 160, email: 200, phone: 40, role: 120, interest: 40, message: 4000 };
 const REQUIRED = ['name', 'company', 'email', 'message'];
@@ -8,21 +10,48 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const cors = corsHeaders(request, env);
+
     if (url.pathname === '/api/contact') {
-      if (request.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: { allow: 'POST' } });
-      return contact(request, env);
+      if (request.method === 'OPTIONS') return new Response(null, { status: cors ? 204 : 403, headers: cors || {} });
+      if (request.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: { allow: 'POST, OPTIONS' } });
+      // Browsers send Origin on cross-site posts; refuse origins we don't serve.
+      if (request.headers.get('origin') && !cors && !sameOrigin(request)) return new Response('Forbidden', { status: 403 });
+      const res = await contact(request, env);
+      for (const [k, v] of Object.entries(cors || {})) res.headers.set(k, v);
+      return res;
     }
-    return env.ASSETS.fetch(request);
+    if (url.pathname === '/api/status') return Response.json({ ok: true }, { headers: cors || {} });
+    if (env.ASSETS) return env.ASSETS.fetch(request);
+    return new Response('Not found', { status: 404 });
   },
 };
 
+function sameOrigin(request) {
+  return request.headers.get('origin') === new URL(request.url).origin;
+}
+
+function corsHeaders(request, env) {
+  const origin = request.headers.get('origin');
+  const allowed = (env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
+  if (!origin || !allowed.includes(origin)) return null;
+  return {
+    'access-control-allow-origin': origin,
+    'access-control-allow-methods': 'POST, OPTIONS',
+    'access-control-allow-headers': 'content-type, accept',
+    'access-control-max-age': '86400',
+    vary: 'origin',
+  };
+}
+
 async function contact(request, env) {
   const wantsJson = (request.headers.get('accept') || '').includes('application/json');
+  const thanks = env.THANKS_URL || new URL('/thanks/', request.url).href;
   const reply = (status, body) =>
     wantsJson
       ? Response.json(body, { status })
       : status === 200
-        ? Response.redirect(new URL('/thanks/', request.url).href, 303)
+        ? Response.redirect(thanks, 303)
         : new Response(body.error, { status, headers: { 'content-type': 'text/plain; charset=utf-8' } });
 
   let form;
@@ -54,23 +83,31 @@ async function contact(request, env) {
     ...data,
     received: new Date().toISOString(),
     country: request.cf?.country || null,
+    origin: request.headers.get('origin') || null,
     referer: request.headers.get('referer') || null,
   };
   const key = `enq:${record.received}:${crypto.randomUUID().slice(0, 8)}`;
 
   try {
-    if (env.ENQUIRIES) await env.ENQUIRIES.put(key, JSON.stringify(record));
-    // Optional: forward to a webhook (Slack, email relay, CRM). Set NOTIFY_WEBHOOK as a secret.
-    if (env.NOTIFY_WEBHOOK) {
+    if (!env.ENQUIRIES) throw new Error('ENQUIRIES binding missing');
+    await env.ENQUIRIES.put(key, JSON.stringify(record));
+  } catch (err) {
+    console.error('enquiry store failed', err);
+    return reply(500, { ok: false, error: 'Something went wrong on our side. Please try again.' });
+  }
+
+  // Optional: forward to a webhook (Slack, Telegram relay, CRM). Set NOTIFY_WEBHOOK as a secret.
+  // A failed notification never loses the enquiry: it is already stored.
+  if (env.NOTIFY_WEBHOOK) {
+    try {
       await fetch(env.NOTIFY_WEBHOOK, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ text: `New Daedalus enquiry from ${data.name} (${data.company})`, enquiry: record }),
       });
+    } catch (err) {
+      console.error('notify failed', err);
     }
-  } catch (err) {
-    console.error('enquiry store failed', err);
-    return reply(500, { ok: false, error: 'Something went wrong on our side. Please try again.' });
   }
   return reply(200, { ok: true });
 }
