@@ -53,7 +53,7 @@
 .cs-browser .bar, .cs-app .bar { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-bottom: 1px solid var(--line); background: var(--paper-2); font-family: var(--mono); font-size: 11px; color: var(--muted); }
 .cs-browser .bar i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--line-strong); }
 .cs-browser .bar span { margin-left: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cs-browser img { width: 100%; height: auto; }
+.cs-browser img { display: block; width: 100%; height: auto; }
 .cs-browser figcaption { padding: 10px 14px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); }
 
 .cs-panel > * { min-width: 0; }
@@ -141,7 +141,7 @@ html:not(.js) .cs-panel { margin-bottom: 64px; }
 .cs-strip { display: flex; gap: 24px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 8px max(var(--gutter), calc((100vw - var(--wrap)) / 2 + var(--gutter))) 32px; scrollbar-width: thin; }
 .cs-strip .cs-browser { flex: 0 0 min(78vw, 820px); scroll-snap-align: center; }
 .cs-phone { flex: 0 0 auto; margin: 0; scroll-snap-align: center; }
-.cs-phone img { width: 240px; height: auto; border-radius: 28px; border: 8px solid var(--ink); box-shadow: 0 30px 60px -30px rgba(0,0,0,.4); }
+.cs-phone img { display: block; width: 240px; height: auto; border-radius: 28px; border: 8px solid var(--ink); box-shadow: 0 30px 60px -30px rgba(0,0,0,.4); }
 .cs-phone figcaption { text-align: center; font-size: 13px; color: var(--muted); margin-top: 10px; }
 
 /* Pipeline */

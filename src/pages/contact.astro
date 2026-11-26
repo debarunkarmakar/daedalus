@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { SITE } from '../data/site.js';
 const endpoint = SITE.contactEndpoint;
+const turnstile = endpoint && SITE.turnstileSiteKey;
 ---
 <Base title="Contact" description="Begin a conversation with Daedalus. We partner with a few industrial companies at a time; a founder reads every note and replies personally.">
   <section class="page-head first ink drafting">
@@ -32,11 +33,13 @@ const endpoint = SITE.contactEndpoint;
         </div>
         <div class="field full"><label for="f-msg">What would you like to change?</label><textarea id="f-msg" name="message" required maxlength="4000" placeholder="A few lines about the company and what you want it to do better."></textarea></div>
         <div class="hp" aria-hidden="true"><label for="f-web">Leave empty</label><input id="f-web" name="website" tabindex="-1" autocomplete="off" /></div>
+        {turnstile && <div class="cf-turnstile full" data-sitekey={turnstile} data-appearance="interaction-only" data-theme="auto" data-action="contact" data-size="flexible"></div>}
         <div class="full"><button class="btn" type="submit" disabled={!endpoint}>Send <span class="arr">→</span></button></div>
         <p class="form-status" role="status" aria-live="polite">{!endpoint && "Our enquiry desk is being connected. Please check back shortly."}</p>
       </form>
     </div>
   </div>
+  {turnstile && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
   <script>
     const form = document.getElementById('contact') as HTMLFormElement;
     const status = form.querySelector('.form-status') as HTMLElement;
@@ -73,6 +76,7 @@ const endpoint = SITE.contactEndpoint;
         status.className = 'form-status err';
         status.textContent = 'That did not go through. Please try again in a minute.';
       } finally {
+        (window as any).turnstile?.reset();
         btn.disabled = false;
       }
     });

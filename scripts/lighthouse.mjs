@@ -1,0 +1,54 @@
+// Lighthouse (mobile, simulated slow 4G and 4x CPU slowdown) for each page.
+// Usage: node scripts/lighthouse.mjs <baseUrl> [--out file.json] [--assert]
+// --assert exits non-zero if a page misses the budget below.
+import lighthouse from 'lighthouse';
+import * as chromeLauncher from 'chrome-launcher';
+import { writeFileSync } from 'node:fs';
+
+const args = process.argv.slice(2);
+const base = (args.find((a) => !a.startsWith('--') && a !== args[args.indexOf('--out') + 1]) || 'https://debarunkarmakar.github.io/daedalus/').replace(/\/?$/, '/');
+const out = args.includes('--out') ? args[args.indexOf('--out') + 1] : null;
+const assert = args.includes('--assert');
+const BUDGET = { perf: 90, a11y: 100, bp: 95, seo: 100, cls: 0.05 };
+const pages = ['', 'what-we-build/', 'work/sarvesh-analytics/', 'approach/', 'about/', 'contact/'];
+
+const chrome = await chromeLauncher.launch({
+  ...(process.env.CHROME_PATH ? { chromePath: process.env.CHROME_PATH } : {}),
+  chromeFlags: ['--headless=new', '--no-first-run', '--no-sandbox'],
+});
+const rows = [];
+for (const p of pages) {
+  const runs = [];
+  for (let i = 0; i < 3; i++) {
+    const r = await lighthouse(base + p, { port: chrome.port, output: 'json', logLevel: 'error', onlyCategories: ['performance', 'accessibility', 'best-practices', 'seo'] });
+    runs.push(r.lhr);
+  }
+  // Median run by performance score, to damp noise on shared machines.
+  const lhr = runs.sort((a, b) => a.categories.performance.score - b.categories.performance.score)[1];
+  const a = lhr.audits;
+  rows.push({
+    page: '/' + p,
+    perf: Math.round(lhr.categories.performance.score * 100),
+    a11y: Math.round(lhr.categories.accessibility.score * 100),
+    bp: Math.round(lhr.categories['best-practices'].score * 100),
+    seo: Math.round(lhr.categories.seo.score * 100),
+    lcp: (a['largest-contentful-paint'].numericValue / 1000).toFixed(2) + 's',
+    cls: Number(a['cumulative-layout-shift'].numericValue.toFixed(3)),
+    tbt: Math.round(a['total-blocking-time'].numericValue) + 'ms',
+    kb: Math.round(a['total-byte-weight'].numericValue / 1024),
+  });
+}
+await chrome.kill();
+console.table(rows);
+if (out) writeFileSync(out, JSON.stringify(rows, null, 2));
+if (assert) {
+  const misses = rows.flatMap((r) => [
+    r.perf < BUDGET.perf && `${r.page} performance ${r.perf} < ${BUDGET.perf}`,
+    r.a11y < BUDGET.a11y && `${r.page} accessibility ${r.a11y} < ${BUDGET.a11y}`,
+    r.bp < BUDGET.bp && `${r.page} best practices ${r.bp} < ${BUDGET.bp}`,
+    r.seo < BUDGET.seo && `${r.page} SEO ${r.seo} < ${BUDGET.seo}`,
+    r.cls > BUDGET.cls && `${r.page} layout shift ${r.cls} > ${BUDGET.cls}`,
+  ].filter(Boolean));
+  if (misses.length) { console.error('Budget missed:\n' + misses.join('\n')); process.exit(1); }
+  console.log('All pages within budget.');
+}

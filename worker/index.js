@@ -99,12 +99,31 @@ async function contact(request, env) {
   }
 
   const ip = request.headers.get('cf-connecting-ip') || 'unknown';
-  if (env.ENQUIRIES) {
-    // Simple rate limit: 5 submissions per address per hour.
-    const rlKey = `rl:${ip}:${new Date().toISOString().slice(0, 13)}`;
-    const count = Number((await env.ENQUIRIES.get(rlKey)) || 0);
-    if (count >= 5) return reply(429, { ok: false, error: 'Too many messages. Please try again later.' });
-    await env.ENQUIRIES.put(rlKey, String(count + 1), { expirationTtl: 3700 });
+  // Rate limit at Cloudflare's edge (binding FORM_LIMIT): consistent, unlike a KV counter.
+  if (env.FORM_LIMIT) {
+    const { success } = await env.FORM_LIMIT.limit({ key: ip });
+    if (!success) return reply(429, { ok: false, error: 'Too many messages. Please wait a minute and try again.' });
+  }
+
+  // Turnstile: proves a person sent it, usually without them seeing anything.
+  if (env.TURNSTILE_SECRET) {
+    const token = (form.get('cf-turnstile-response') || '').toString();
+    if (!token || token.length > 2048) return reply(403, { ok: false, error: 'Please complete the check above the Send button and try again.' });
+    const body = new FormData();
+    body.append('secret', env.TURNSTILE_SECRET);
+    body.append('response', token);
+    body.append('remoteip', ip);
+    body.append('idempotency_key', crypto.randomUUID());
+    let verdict;
+    try {
+      verdict = await (await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body })).json();
+    } catch {
+      return reply(503, { ok: false, error: 'We could not check the form just now. Please try again in a minute.' });
+    }
+    const hosts = (env.TURNSTILE_HOSTS || '').split(',').map((s) => s.trim()).filter(Boolean);
+    if (!verdict.success || (hosts.length && !hosts.includes(verdict.hostname))) {
+      return reply(403, { ok: false, error: 'We could not confirm this was sent by a person. Please try again.' });
+    }
   }
 
   const record = {

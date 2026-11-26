@@ -1,7 +1,7 @@
 @import '@fontsource-variable/geist';
 @import '@fontsource-variable/geist-mono';
-@import '@fontsource-variable/newsreader/opsz.css';
-@import '@fontsource-variable/newsreader/opsz-italic.css';
+@import '@fontsource-variable/newsreader/wght.css';
+@import '@fontsource-variable/newsreader/wght-italic.css';
 
 /* Tokens. Light is paper and ink; dark is the drawing office at night. Every text pair passes WCAG AA. */
 :root {
@@ -67,9 +67,9 @@ a:hover { color: var(--accent); }
 
 /* Type */
 h1, h2, h3 { font-family: var(--serif); font-weight: 400; color: var(--ink); letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
-h1 { font-size: clamp(44px, 7.4vw, 96px); line-height: 0.98; font-variation-settings: 'opsz' 72; }
-h2 { font-size: clamp(32px, 4.4vw, 56px); line-height: 1.04; font-variation-settings: 'opsz' 60; }
-h3 { font-size: clamp(22px, 2.2vw, 28px); line-height: 1.15; font-variation-settings: 'opsz' 36; }
+h1 { font-size: clamp(44px, 7.4vw, 96px); line-height: 0.98; }
+h2 { font-size: clamp(32px, 4.4vw, 56px); line-height: 1.04; }
+h3 { font-size: clamp(22px, 2.2vw, 28px); line-height: 1.15; }
 h1 em, h2 em, h3 em { font-style: italic; color: var(--accent); }
 p { margin: 0 0 1em; }
 .lead { font-size: clamp(19px, 1.7vw, 22px); line-height: 1.5; color: var(--text); max-width: 40em; }
@@ -156,7 +156,7 @@ section.first { border-top: 0; }
 .thesis { padding: clamp(96px, 13vw, 180px) 0; border-top: 0; }
 .statement {
   font-family: var(--serif); font-size: clamp(34px, 4.8vw, 64px); line-height: 1.08; letter-spacing: -0.02em;
-  color: var(--ink); max-width: 18em; margin: 28px 0 56px; font-variation-settings: 'opsz' 60; text-wrap: balance;
+  color: var(--ink); max-width: 18em; margin: 28px 0 56px; text-wrap: balance;
 }
 .statement em { color: var(--accent); }
 .thesis-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 56px; max-width: 980px; margin-left: auto; }
@@ -318,3 +318,10 @@ section.first { border-top: 0; }
   .foot-grid { grid-template-columns: 1fr; }
   .fig figcaption { flex-direction: column; gap: 6px; }
 }
+
+/* Native cross-page transitions (Chrome, Edge, Safari 18.2+); others simply navigate. */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
+/* Skip rendering work for sections until they approach the viewport. */
+main > section:not(.first) { content-visibility: auto; contain-intrinsic-size: auto 900px; }

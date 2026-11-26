@@ -9,6 +9,8 @@ export const SITE = {
   base: env.BASE_PATH || '/daedalus',
   // Where the contact form posts. Empty means no form backend on this host (GitHub Pages is static).
   contactEndpoint: env.CONTACT_ENDPOINT || '',
+  // Public Turnstile site key (bot check on the contact form). Empty means no check.
+  turnstileSiteKey: env.TURNSTILE_SITE_KEY || '',
   tagline: 'Industrial AI, engineered to hold.',
   description:
     'Daedalus rebuilds the operating core of industrial companies, the systems where their know-how and data live, and puts AI to work inside it.',

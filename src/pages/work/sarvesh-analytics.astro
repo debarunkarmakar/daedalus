@@ -1,6 +1,17 @@
 ---
 import Base from '../../layouts/Base.astro';
 import '../../styles/case.css';
+import { Picture } from 'astro:assets';
+import imgHome from '../../assets/case/sapl-home.webp';
+import imgApplication from '../../assets/case/sapl-application.webp';
+import imgDatasheet from '../../assets/case/sapl-datasheet.webp';
+import imgSelector from '../../assets/case/sapl-selector.webp';
+import imgLearn from '../../assets/case/sapl-learn.webp';
+import imgPhone from '../../assets/case/sapl-phone.webp';
+
+// Screens captured from the live public site; served as AVIF/WebP at the width each screen needs.
+const IMG = { '/case/sapl-home.webp': imgHome, '/case/sapl-application.webp': imgApplication, '/case/sapl-datasheet.webp': imgDatasheet, '/case/sapl-selector.webp': imgSelector, '/case/sapl-learn.webp': imgLearn };
+const WIDTHS = [480, 720, 960, 1280, 1600];
 
 // Counted from the live sitemap and MCP endpoint of sarveshanalytics.com on 26 November 2026.
 const metrics = [
@@ -118,7 +129,7 @@ const shots = [
       <p class="lead cs-hero-kicker">This page is not a mock-up. Further down, you can query Sarvesh’s live system yourself.</p>
       <div class="cs-metrics" aria-label="Measured on the live site">
         {metrics.map((m) => (
-          <div><strong data-count={m.n}>{m.n}</strong><span>{m.label}</span></div>
+          <div><strong>{m.n}</strong><span>{m.label}</span></div>
         ))}
       </div>
       <p class="label cs-source">Counted from the live sitemap and MCP endpoint, 26 November 2026</p>
@@ -178,7 +189,7 @@ const shots = [
                 {s.shot && (
                   <figure class="cs-browser">
                     <div class="bar"><i></i><i></i><i></i><span>{s.shot.url.replace('https://', '')}</span></div>
-                    <img src={s.shot.src} alt={s.shot.alt} width="1600" height="1000" loading="lazy" decoding="async" />
+                    <Picture src={IMG[s.shot.src]} alt={s.shot.alt} formats={['avif', 'webp']} widths={WIDTHS} sizes="(max-width: 960px) calc(100vw - 32px), 640px" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
                     <figcaption><a href={s.shot.url} rel="noopener">Open the live page ↗</a></figcaption>
                   </figure>
                 )}
@@ -338,12 +349,12 @@ const shots = [
       {shots.map(([src, alt, cap]) => (
         <figure class="cs-browser">
           <div class="bar"><i></i><i></i><i></i><span>sarveshanalytics.com</span></div>
-          <img src={src} alt={alt} width="1600" height="1000" loading="lazy" decoding="async" />
+          <Picture src={IMG[src]} alt={alt} formats={['avif', 'webp']} widths={WIDTHS} sizes="min(78vw, 820px)" loading="lazy" decoding="async" />
           <figcaption>{cap}</figcaption>
         </figure>
       ))}
       <figure class="cs-phone">
-        <img src="/case/sapl-phone.webp" alt="Application page on a phone" width="780" height="1688" loading="lazy" decoding="async" />
+        <Picture src={imgPhone} alt="Application page on a phone" formats={['avif', 'webp']} widths={[240, 480]} sizes="240px" loading="lazy" decoding="async" />
         <figcaption>On a phone</figcaption>
       </figure>
     </div>

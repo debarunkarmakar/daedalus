@@ -16,10 +16,15 @@ const el = (tag, props = {}, ...kids) => {
 };
 
 export function initCase() {
+  // The stepper is in the second screen; the rest is further down. Set them up after first paint,
+  // when the browser is idle, so start-up stays light.
+  const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 200));
   initStepper();
-  initCounters();
-  initConsole();
-  initMap();
+  idle(() => initMap());
+  // A prerendered page should not call the live system until someone actually opens it.
+  const live = () => idle(() => initConsole());
+  if (document.prerendering) document.addEventListener('prerenderingchange', live, { once: true });
+  else live();
 }
 
 /* ---------- Journey stepper ---------- */
@@ -33,7 +38,8 @@ function initStepper() {
   let i = 0;
   let timer = null;
 
-  goTo = (n, focus = false) => {
+  const rail = $('.cs-rail', root);
+  goTo = (n, focus = false, scroll = true) => {
     i = (n + tabs.length) % tabs.length;
     tabs.forEach((t, k) => {
       t.setAttribute('aria-selected', String(k === i));
@@ -41,7 +47,10 @@ function initStepper() {
     });
     panels.forEach((p, k) => (p.dataset.active = String(k === i)));
     progress.style.setProperty('--p', i + 1);
-    tabs[i].scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduced ? 'auto' : 'smooth' });
+    // Scroll only the rail sideways (on narrow screens), never the page.
+    if (scroll && rail.scrollWidth > rail.clientWidth) {
+      rail.scrollTo({ left: tabs[i].offsetLeft - rail.clientWidth / 2 + tabs[i].offsetWidth / 2, behavior: reduced ? 'auto' : 'smooth' });
+    }
     if (focus) tabs[i].focus();
   };
 
@@ -75,29 +84,7 @@ function initStepper() {
     toggles.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
   }));
 
-  goTo(0);
-}
-
-/* ---------- Metric count-up ---------- */
-function initCounters() {
-  const nums = $$('[data-count]');
-  if (reduced || !('IntersectionObserver' in window)) return;
-  const io = new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      if (!e.isIntersecting) continue;
-      io.unobserve(e.target);
-      const target = Number(e.target.dataset.count);
-      const t0 = performance.now();
-      const tick = (t) => {
-        const k = Math.min(1, (t - t0) / 1400);
-        e.target.textContent = String(Math.round(target * (1 - Math.pow(1 - k, 3))));
-        if (k < 1) requestAnimationFrame(tick);
-      };
-      e.target.textContent = '0';
-      requestAnimationFrame(tick);
-    }
-  }, { threshold: 0.4 });
-  nums.forEach((n) => io.observe(n));
+  // The first stage is already marked active in the HTML, so nothing to write on load.
 }
 
 /* ---------- Live console (real MCP calls) ---------- */

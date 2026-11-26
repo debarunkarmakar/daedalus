@@ -27,6 +27,16 @@ jobs:
       - run: npm run build
         env:
           CONTACT_ENDPOINT: https://daedalus-api.sarvesh-website.workers.dev/api/contact
+          TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+      # Quality gates: every page passes accessibility, link, phone-layout and interaction tests,
+      # then stays within the Lighthouse budget. A failure stops the deploy.
+      - name: Browser and accessibility tests
+        run: npx playwright test
+      - name: Lighthouse budget
+        run: |
+          npx astro preview --port 4329 --host localhost &
+          for i in $(seq 1 30); do curl -sf http://localhost:4329/daedalus/ >/dev/null && break; sleep 1; done
+          node scripts/lighthouse.mjs http://localhost:4329/daedalus/ --assert
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

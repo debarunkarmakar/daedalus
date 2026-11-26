@@ -2,6 +2,10 @@
 import '../styles/global.css';
 import Mark from '../components/Mark.astro';
 import { SITE, NAV } from '../data/site.js';
+// Preload the fonts the first screen draws with, so text never reflows when they arrive.
+import fontSans from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+import fontSerif from '@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2?url';
+import fontSerifItalic from '@fontsource-variable/newsreader/files/newsreader-latin-wght-italic.woff2?url';
 
 interface Props { title: string; description: string; noindex?: boolean }
 const { title, description, noindex = false } = Astro.props;
@@ -34,6 +38,9 @@ const year = new Date().getFullYear();
     {noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0f0e0c" media="(prefers-color-scheme: dark)" />
+    <link rel="preload" href={fontSans} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fontSerif} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fontSerifItalic} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE.name} />
@@ -44,6 +51,7 @@ const year = new Date().getFullYear();
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <script type="application/ld+json" set:html={JSON.stringify(org)} />
+    <script is:inline type="speculationrules" set:html={JSON.stringify({ prerender: [{ where: { and: [{ href_matches: `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}*` }, { not: { href_matches: '*/contact/*' } }] }, eagerness: 'moderate' }] })} />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
