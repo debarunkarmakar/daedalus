@@ -1,0 +1,81 @@
+---
+import Base from '../layouts/Base.astro';
+
+const practices = [
+  {
+    id: 'front-door', n: '01', h: 'Digital front door',
+    sub: 'Websites engineers trust and AI search cites.',
+    intro: 'Industrial buyers research alone for weeks before they call anyone. They search by application, gas, pressure rating or standard, and increasingly they ask an AI assistant. We build sites that answer those questions page by page, in a structure both people and machines can read.',
+    build: ['A page for every product, model, application and industry, generated from one source of data so specifications never drift', 'Online data sheets, configurators and calculators that turn a visitor into a qualified enquiry', 'Answer-engine layer: llms.txt, structured data, markdown twins, and an API or MCP endpoint assistants can query', 'Lead capture that records where each enquiry came from and routes it to the right person'],
+    first: 'More of the right enquiries, arriving already qualified, from engineers and from the AI assistants they increasingly ask first.',
+    proof: 'Sarvesh Analytics: sarveshanalytics.com',
+  },
+  {
+    id: 'operating-system', n: '02', h: 'Operating core',
+    sub: 'One source of truth, from enquiry to installed base.',
+    intro: 'Most firms we meet run a legacy ERP or web office for the record, Excel for the truth, and Tally for the books. We replace the first two with a single system built around how your work moves, and connect it to the third.',
+    build: ['Enquiries, quotes and orders on one numbered pipeline, with margin and credit checks', 'Stores and purchasing: stock ledger, bills of materials, indents, approvals by value', 'Service and installed base: every instrument, its calibration and its visits', 'Customer and vendor portals with passkey sign-in', 'Phone-first screens for the shop floor and the field'],
+    first: 'One version of the truth. Margin, commitments and stock visible before they become problems, and an installed base that can become a service business.',
+    proof: 'Sarvesh Analytics: Sarvesh Workspace',
+  },
+  {
+    id: 'agents', n: '03', h: 'AI agents',
+    sub: 'AI that does a defined job, measured like an employee.',
+    intro: 'An agent is only useful if it does a specific job inside your system and you know how well it does it. We start from the job, collect real examples from your business, measure a rules-only version first, and add a model only where it lifts the score.',
+    build: ['Tender finding: daily reading of GeM and state portals, matched to your part numbers', 'Tender and RFQ reading: specs, quantities and terms pulled from the whole bid pack, with every answer tied to its page', 'Quote drafting from enquiries and past quotes, for a person to approve', 'Document checks: purchase orders against quotes, GSTINs, delivery terms'],
+    first: 'Work that took a skilled person hours, done in minutes at a known level of accuracy. Your experts spend their time judging, not searching.',
+    proof: 'Sarvesh Analytics: tender finder',
+  },
+  {
+    id: 'plant-data', n: '04', h: 'Plant intelligence',
+    sub: 'From instruments to decisions.',
+    intro: 'Analysers, PLCs and historians already produce the data. It rarely reaches the people who could act on it. We connect it to the same operating system, so a drifting reading becomes a service job and a calibration due date becomes a visit.',
+    build: ['Connectors for analyser outputs, Modbus and OPC UA sources, and historian exports', 'Calibration and maintenance records tied to each installed instrument', 'Dashboards built around the decisions people make, not the tags available', 'Alerts that open a job with the right person, not an email to everyone'],
+    first: 'Readings that become decisions: fewer surprises, planned service, and evidence behind every claim made to a customer. We develop this capability alongside the clients who need it.',
+    proof: null,
+  },
+];
+---
+<Base title="Capabilities" description="One operating core, four capabilities: a digital front door, the operating core itself, measured AI agents and plant intelligence.">
+  <section class="page-head first ink drafting">
+    <div class="wrap">
+      <span class="label"><b>■</b>&nbsp; Capabilities</span>
+      <h1>One operating core. <em>Four capabilities.</em></h1>
+      <p class="lead">Each capability stands on its own. Together they give an industrial company one place where its work, its knowledge and its AI live, and an asset that grows in value every year.</p>
+    </div>
+  </section>
+
+  <div class="wrap" style="padding-bottom:clamp(64px,9vw,120px)">
+    {practices.map((x) => (
+      <div class="doc" id={x.id}>
+        <span class="label"><b>{x.n}</b> / {x.h}</span>
+        <div>
+          <h2>{x.sub}</h2>
+          <p class="lead" style="font-size:19px">{x.intro}</p>
+          <div class="cols">
+            <div>
+              <h3>What we build</h3>
+              <ul>{x.build.map((b) => <li>{b}</li>)}</ul>
+            </div>
+            <div>
+              <h3>What changes for the business</h3>
+              <p>{x.first}</p>
+              {x.proof && (<><h3 style="margin-top:24px">Where you can see it</h3><p>{x.proof}. <a href="/work/sarvesh-analytics/">Read the case</a></p></>)}
+            </div>
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <section class="cta ink drafting">
+    <div class="wrap">
+      <span class="label"><b>■</b>&nbsp; Where to begin</span>
+      <h2>Every engagement begins <em>with a diagnosis.</em></h2>
+      <div class="actions">
+        <a class="btn" href="/contact/">Begin a conversation <span class="arr">→</span></a>
+        <a class="btn ghost" href="/approach/">How we engage</a>
+      </div>
+    </div>
+  </section>
+</Base>

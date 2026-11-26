@@ -1,0 +1,92 @@
+---
+// FIG. 01: a wing drawn the way a drafting office would. Generated, not hand-drawn, so it stays crisp at any size.
+const W = 640, H = 470;
+const sh = [46, 300];               // shoulder
+const ctl = [170, 140], hand = [392, 112]; // leading edge, quadratic
+const bez = (t) => {
+  const u = 1 - t;
+  return [0, 1].map((i) => u * u * sh[i] + 2 * u * t * ctl[i] + t * t * hand[i]);
+};
+const f = (n) => n.toFixed(1);
+// Each feather: base on the leading edge, a vane shaped by two quadratic curves, and a shaft.
+function feather(t, len, width, angleDeg) {
+  const [bx, by] = bez(t);
+  const a = (angleDeg * Math.PI) / 180;
+  const dx = Math.cos(a), dy = Math.sin(a);
+  const nx = -dy, ny = dx;
+  const ex = bx + dx * len, ey = by + dy * len;
+  const mx = bx + dx * len * 0.6, my = by + dy * len * 0.6;
+  const d = `M${f(bx)} ${f(by)} Q${f(mx + nx * width)} ${f(my + ny * width)} ${f(ex)} ${f(ey)} Q${f(mx - nx * width * 0.45)} ${f(my - ny * width * 0.45)} ${f(bx)} ${f(by)}Z`;
+  const rachis = `M${f(bx)} ${f(by)} Q${f(mx + nx * width * 0.2)} ${f(my + ny * width * 0.2)} ${f(ex)} ${f(ey)}`;
+  return { d, rachis, mid: [bx + dx * len * 0.55, by + dy * len * 0.55] };
+}
+const lerp = (a, b, t) => a + (b - a) * t;
+const secondaries = [], primaries = [], coverts = [];
+// Secondaries hang from the arm, drawn shoulder-outwards so each overlaps the last.
+for (let i = 0; i < 12; i++) {
+  const k = i / 11;
+  secondaries.push(feather(lerp(0.04, 0.8, k), lerp(112, 150, k), 17, lerp(102, 70, k)));
+}
+// Primaries fan from the hand; the outermost one forms the wing tip.
+const pLen = [140, 150, 160, 172, 184, 194, 202, 204, 198, 186];
+for (let i = 0; i < 10; i++) {
+  const k = i / 9;
+  primaries.push(feather(lerp(0.82, 1, k), pLen[i], 19, lerp(64, 8, k)));
+}
+// Coverts: a short row over the bases.
+for (let i = 0; i < 18; i++) {
+  const k = i / 17;
+  coverts.push(feather(lerp(0.05, 0.97, k), lerp(42, 58, Math.sin(k * Math.PI)), 10, lerp(100, 30, k)));
+}
+const edge = `M${sh.join(' ')} Q${ctl.join(' ')} ${hand.join(' ')}`;
+const all = [
+  ...secondaries.map((p, i) => ({ ...p, delay: 0.2 + i * 0.05 })),
+  ...primaries.map((p, i) => ({ ...p, delay: 0.7 + i * 0.06 })),
+  ...coverts.map((p, i) => ({ ...p, delay: 1.1 + i * 0.03, covert: true })),
+];
+const tipX = Math.round(hand[0] + Math.cos((8 * Math.PI) / 180) * pLen[9]);
+const [ax, ay] = bez(0.34);
+const [bx2, by2] = primaries[6].mid;
+const [cx, cy] = secondaries[5].mid;
+---
+<svg class="wing" viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="fig1-t">
+  <title id="fig1-t">Technical drawing of a bird's wing, with callouts for know-how, data and models</title>
+  <g fill="var(--paper)" stroke="var(--ink)" stroke-width="1.1" stroke-linejoin="round">
+    {all.map((p) => (
+      <g>
+        <path class="feather" pathLength="1" d={p.d} style={`animation-delay:${p.delay.toFixed(2)}s`} stroke-width={p.covert ? 0.9 : 1.1} />
+        <path class="feather" pathLength="1" d={p.rachis} fill="none" stroke="var(--line-strong)" stroke-width="0.8" style={`animation-delay:${(p.delay + 0.2).toFixed(2)}s`} />
+      </g>
+    ))}
+  </g>
+  <path class="feather" pathLength="1" d={edge} fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" style="animation-delay:0s" />
+
+  <g class="anno" font-family="var(--mono)" font-size="11" letter-spacing="0.06em" fill="var(--muted)">
+    <g stroke="var(--muted)" stroke-width="0.8">
+      <line x1={sh[0]} y1="40" x2={tipX} y2="40" />
+      <line x1={sh[0]} y1="32" x2={sh[0]} y2="48" />
+      <line x1={tipX} y1="32" x2={tipX} y2="48" />
+      <line x1={sh[0]} y1="48" x2={sh[0]} y2={sh[1] - 10} stroke-dasharray="2 4" />
+      <line x1={tipX} y1="48" x2={tipX} y2="120" stroke-dasharray="2 4" />
+    </g>
+    <rect x={(sh[0] + tipX) / 2 - 96} y="31" width="192" height="18" fill="var(--paper)" />
+    <text x={(sh[0] + tipX) / 2} y="44" text-anchor="middle">SPAN: ENQUIRY TO SERVICE</text>
+
+    <g stroke="var(--accent)" stroke-width="1" fill="none">
+      <polyline points={`${f(ax)},${f(ay)} ${f(ax - 22)},${f(ay - 62)} ${f(ax - 92)},${f(ay - 62)}`} />
+      <polyline points={`${f(bx2)},${f(by2)} ${f(bx2 + 34)},330 ${f(bx2 + 58)},330`} />
+      <polyline points={`${f(cx)},${f(cy)} ${f(cx + 56)},440 ${f(cx + 120)},440`} />
+    </g>
+    <g fill="var(--accent)">
+      <circle cx={f(ax)} cy={f(ay)} r="3.5" />
+      <circle cx={f(bx2)} cy={f(by2)} r="3.5" />
+      <circle cx={f(cx)} cy={f(cy)} r="3.5" />
+    </g>
+    <text x={f(ax - 92)} y={f(ay - 70)} fill="var(--ink)">A · KNOW-HOW</text>
+    <text x={f(ax - 92)} y={f(ay - 48)} font-size="10">the frame</text>
+    <text x={f(bx2 + 64)} y="334" fill="var(--ink)">B · MODELS</text>
+    <text x={f(bx2 + 64)} y="350" font-size="10">do the lifting</text>
+    <text x={f(cx + 126)} y="444" fill="var(--ink)">C · DATA</text>
+    <text x={f(cx + 126)} y="460" font-size="10">one source of truth</text>
+  </g>
+</svg>

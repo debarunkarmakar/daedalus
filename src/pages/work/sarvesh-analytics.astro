@@ -1,0 +1,414 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/case.css';
+
+// Counted from the live sitemap and MCP endpoint of sarveshanalytics.com on 26 November 2026.
+const metrics = [
+  { n: 628, label: 'pages in the live sitemap' },
+  { n: 70, label: 'application pages, one per measurement problem' },
+  { n: 93, label: 'learning pages: lessons, calculators, glossary' },
+  { n: 9, label: 'tools AI assistants can call directly' },
+];
+
+type Stage = {
+  id: string; n: string; name: string; part: string;
+  title: string; before: string[]; after: string; points: string[];
+  shot?: { src: string; alt: string; url: string };
+  mock?: string;
+};
+
+const stages: Stage[] = [
+  {
+    id: 'found', n: '01', name: 'Found', part: 'A · Front door',
+    title: 'An engineer, or their AI assistant, finds the exact answer.',
+    before: ['Brochure website', 'Product list with no applications', 'Generic contact form'],
+    after: 'A page for every measurement problem, written from the company’s own datasheets. The same knowledge is published in forms AI assistants read and call: llms.txt, markdown copies of every page, and a live MCP endpoint.',
+    points: ['Page per application, product, gas and industry', 'Build refuses thin pages and out-of-spec ranges', 'Answer engines get structured, citable facts'],
+    shot: { src: '/case/sapl-application.webp', alt: 'Live Sarvesh Analytics application page for oxygen analysers in nitrogen blanketing', url: 'https://www.sarveshanalytics.com/applications/nitrogen-blanketing-and-inerting.html' },
+  },
+  {
+    id: 'specified', n: '02', name: 'Specified', part: 'A · Front door',
+    title: 'The buyer specifies the job before anyone picks up the phone.',
+    before: ['Pre-order sheet sent as a spreadsheet', 'Missing process data found weeks later', 'Back-and-forth email to fill the gaps'],
+    after: 'The company’s own pre-order data sheet, online. It checks the engineering as it is filled in, saves drafts, shares a link with a colleague, and exports to the company’s own Excel format.',
+    points: ['Live checks: dew point against temperature, ranges against the catalogue', 'A colleague can complete one part through a shared link', 'Arrives as a qualified enquiry, not a contact form'],
+    shot: { src: '/case/sapl-datasheet.webp', alt: 'Live Sarvesh Analytics online application data sheet', url: 'https://www.sarveshanalytics.com/application-data-sheet.html' },
+  },
+  {
+    id: 'selected', n: '03', name: 'Selected', part: 'A · Front door',
+    title: 'The right analyser, with the reasoning shown.',
+    before: ['Selection lived in senior engineers’ heads', 'Every enquiry waited for the same few people'],
+    after: 'A selector and specification writer that applies the catalogue’s real rules and explains why, with the limits stated. The same logic answers people on the website and AI agents over the API.',
+    points: ['One rule set for the website, the API and MCP', 'Every recommendation states what is not claimed', 'Engineers confirm, rather than start from zero'],
+    shot: { src: '/case/sapl-selector.webp', alt: 'Live Sarvesh Analytics gas analyser selector', url: 'https://www.sarveshanalytics.com/analyser-selector.html' },
+  },
+  {
+    id: 'quoted', n: '04', name: 'Quoted', part: 'B · Operating core',
+    title: 'One pipeline, from enquiry to quote, with one number.',
+    before: ['Enquiries in a legacy web office', 'Quotes built in separate files', 'No single view of what was pending'],
+    after: 'Every enquiry, old and new, sits on one pipeline. A quote answers an enquiry and carries its number, so anyone can follow a deal from first contact to order.',
+    points: ['One status per sale', 'History imported from the old system, links intact', 'Works on a phone'],
+    mock: 'quote',
+  },
+  {
+    id: 'ordered', n: '05', name: 'Ordered', part: 'B · Operating core',
+    title: 'Orders checked before they become problems.',
+    before: ['Checks done from memory', 'Credit and margin seen after the fact'],
+    after: 'Converting a quote to an order runs the checks a careful manager would: GSTIN format, credit position, minimum margin, the purchase order against the quote.',
+    points: ['Checks at the point of order, not at month end', 'Terms carried over from the quote', 'Order acknowledgement and tracking link for the customer'],
+    mock: 'order',
+  },
+  {
+    id: 'built', n: '06', name: 'Built', part: 'B · Operating core',
+    title: 'Materials, stock and suppliers in the same system.',
+    before: ['Stock in one place, valuation in another', 'Purchase orders typed and emailed by hand'],
+    after: 'Bills of materials reserve stock against the order, shortfalls become indents, and purchase orders are approved by value and emailed to the supplier, who acknowledges them in a vendor portal.',
+    points: ['Stock ledger with item names mapped to Tally', 'Approval limits by role', 'Vendor portal: acknowledgements, delivery dates, despatches, RFQs'],
+    mock: 'stores',
+  },
+  {
+    id: 'delivered', n: '07', name: 'Delivered', part: 'C · Portals',
+    title: 'The customer sees their order without calling.',
+    before: ['Status by phone and email', 'Serial numbers in despatch paperwork'],
+    after: 'Despatch records serial numbers and turns each instrument into part of the installed base. Customers sign in with a passkey to see their orders.',
+    points: ['Customer accounts by invitation, passkey sign-in', 'Every serial number becomes an installed instrument', 'One account system for customers and vendors'],
+    mock: 'track',
+  },
+  {
+    id: 'served', n: '08', name: 'Served', part: 'B · Operating core',
+    title: 'The installed base becomes a service business.',
+    before: ['Calibration dates in spreadsheets', 'Service history scattered across visits'],
+    after: 'Each instrument carries its calibration, visits and contracts. Service work is planned from what is due, and visit reports are filled in on a phone.',
+    points: ['Instrument record from despatch onward', 'AMC, repair and commissioning work orders', 'Due dates drive the plan, not memory'],
+    mock: 'instrument',
+  },
+  {
+    id: 'won', n: '09', name: 'Won again', part: 'D · Tender agent',
+    title: 'The next opportunity arrives before a competitor sees it.',
+    before: ['Hours on tender portals', 'Relevant tenders still missed'],
+    after: 'An agent reads GeM and state e-procurement portals every day and matches tender items to the company’s own part numbers. Rules first, measured on labelled tenders; a model only for reading long bid packs.',
+    points: ['Daily, automatic', 'Matches to real part numbers', 'Whole-bid-pack reading in testing, every answer tied to its page'],
+    mock: 'tender',
+  },
+];
+
+const pipeline = [
+  ['Build checks', 'No thin pages, no range that disagrees with the datasheet, no broken link.'],
+  ['Browser tests', 'Real Chrome runs the key journeys, on desktop and at phone width.'],
+  ['Accessibility', 'Automated accessibility checks on every release.'],
+  ['Rehearsal', 'Database changes run on a copy of live data before the real thing.'],
+  ['Release', 'One command, one tagged release, nothing by hand.'],
+  ['Live checks', 'The live site is checked after every release, and backed up nightly.'],
+];
+
+const shots = [
+  ['/case/sapl-home.webp', 'Home page of sarveshanalytics.com', 'Home: start from what you need to measure'],
+  ['/case/sapl-application.webp', 'Application page for nitrogen blanketing', 'One page per measurement problem'],
+  ['/case/sapl-datasheet.webp', 'Online application data sheet', 'The pre-order data sheet, online, with live checks'],
+  ['/case/sapl-selector.webp', 'Analyser selector and specification writer', 'Selector with its reasoning shown'],
+  ['/case/sapl-learn.webp', 'Learning centre', 'Learning centre: lessons, calculators, glossary'],
+];
+---
+<Base title="Sarvesh Analytics case" description="How Daedalus is rebuilding Sarvesh Analytics, a Pune gas analyser maker: digital front door, operating core, portals and a tender agent. Try the live system.">
+  <section class="page-head first ink drafting cs-hero">
+    <div class="wrap">
+      <span class="label"><b>Case 001</b> / Sarvesh Analytics · Pune</span>
+      <h1>An instrument maker, <em>rebuilt as software-first.</em></h1>
+      <p class="lead">Sarvesh Analytics designs and makes gas analysers and sample-handling systems for refineries, steel, power, pharma and industrial gases. Daedalus is rebuilding how it is found, how it quotes, builds, delivers and serves, while the business keeps running.</p>
+      <p class="lead cs-hero-kicker">This page is not a mock-up. Further down, you can query Sarvesh’s live system yourself.</p>
+      <div class="cs-metrics" aria-label="Measured on the live site">
+        {metrics.map((m) => (
+          <div><strong data-count={m.n}>{m.n}</strong><span>{m.label}</span></div>
+        ))}
+      </div>
+      <p class="label cs-source">Counted from the live sitemap and MCP endpoint, 26 November 2026</p>
+      <nav class="cs-jump" aria-label="On this page">
+        <a href="#journey">The life of an enquiry</a>
+        <a href="#live">Try the live system</a>
+        <a href="#screens">Real screens</a>
+        <a href="#discipline">How it ships</a>
+        <a href="#yours">Map it to your company</a>
+      </nav>
+    </div>
+  </section>
+
+  <section id="journey" class="cs-journey">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="label"><b>01</b> / The life of an enquiry</span>
+        <h2>Nine moments that decide whether <em>an instrument maker wins.</em></h2>
+        <p class="lead">Follow one enquiry from the first search to the next tender. Switch between how this work usually runs and how it runs now.</p>
+      </div>
+
+      <div class="cs-toggle" role="group" aria-label="Compare">
+        <button type="button" data-mode="before" aria-pressed="false">The usual way</button>
+        <button type="button" data-mode="after" aria-pressed="true">With Daedalus</button>
+      </div>
+
+      <div class="cs-stepper" data-mode="after">
+        <div class="cs-rail" role="tablist" aria-label="Stages">
+          {stages.map((s, i) => (
+            <button role="tab" id={`tab-${s.id}`} aria-controls={`panel-${s.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-i={i}>
+              <span class="n">{s.n}</span><span class="nm">{s.name}</span>
+            </button>
+          ))}
+          <span class="cs-progress" aria-hidden="true"><span></span></span>
+        </div>
+
+        {stages.map((s, i) => (
+          <article class="cs-panel" role="tabpanel" id={`panel-${s.id}`} aria-labelledby={`tab-${s.id}`} data-active={i === 0 ? 'true' : 'false'}>
+            <div class="cs-copy">
+              <span class="label"><b>{s.n}</b> / {s.part}</span>
+              <h3>{s.title}</h3>
+              <div class="cs-before">
+                <span class="cs-tag">The usual way</span>
+                <ul>{s.before.map((b) => <li>{b}</li>)}</ul>
+              </div>
+              <div class="cs-after">
+                <span class="cs-tag on">With Daedalus</span>
+                <p>{s.after}</p>
+                <ul class="cs-points">{s.points.map((p) => <li>{p}</li>)}</ul>
+              </div>
+            </div>
+            <div class="cs-visual">
+              <div class="cs-before cs-mess" aria-hidden="true">
+                {s.before.map((b, j) => <span style={`--r:${(j % 2 ? 1 : -1) * (2 + j * 1.5)}deg;--d:${j * 0.08}s`}>{b}</span>)}
+              </div>
+              <div class="cs-after">
+                {s.shot && (
+                  <figure class="cs-browser">
+                    <div class="bar"><i></i><i></i><i></i><span>{s.shot.url.replace('https://', '')}</span></div>
+                    <img src={s.shot.src} alt={s.shot.alt} width="1600" height="1000" loading="lazy" decoding="async" />
+                    <figcaption><a href={s.shot.url} rel="noopener">Open the live page ↗</a></figcaption>
+                  </figure>
+                )}
+                {s.mock === 'quote' && (
+                  <div class="cs-app">
+                    <div class="bar"><span>Workspace · Enquiries</span><em>Illustrative data</em></div>
+                    <div class="cs-flow">
+                      <div class="cs-card"><span class="k">Enquiry</span><strong>No. 5xxx</strong><span>Oxygen analyser, N2 blanketing</span><span class="chip">From data sheet</span></div>
+                      <div class="arrow">→</div>
+                      <div class="cs-card hl"><span class="k">Quote</span><strong>Same number</strong><span>ACCURRA-S with sample handling</span><span class="chip on">Sent</span></div>
+                      <div class="arrow">→</div>
+                      <div class="cs-card"><span class="k">Order</span><strong>Same number</strong><span>Awaiting PO</span><span class="chip">Next</span></div>
+                    </div>
+                  </div>
+                )}
+                {s.mock === 'order' && (
+                  <div class="cs-app">
+                    <div class="bar"><span>Workspace · Order checks</span><em>Illustrative data</em></div>
+                    <ul class="cs-checks">
+                      <li class="ok">GSTIN format valid</li>
+                      <li class="ok">Customer within credit terms</li>
+                      <li class="warn">Margin below the company minimum: approval needed</li>
+                      <li class="ok">PO matches quote lines and terms</li>
+                      <li class="ok">Delivery terms carried from the quote</li>
+                    </ul>
+                  </div>
+                )}
+                {s.mock === 'stores' && (
+                  <div class="cs-app">
+                    <div class="bar"><span>Workspace · Materials for order</span><em>Illustrative data</em></div>
+                    <table class="cs-table">
+                      <thead><tr><th>Part</th><th>Need</th><th>Stock</th><th>Action</th></tr></thead>
+                      <tbody>
+                        <tr><td>Sensor assembly</td><td>1</td><td>3</td><td><span class="chip on">Reserved</span></td></tr>
+                        <tr><td>Sample filter</td><td>2</td><td>0</td><td><span class="chip">Indent raised</span></td></tr>
+                        <tr><td>Flow indicator</td><td>1</td><td>1</td><td><span class="chip on">Reserved</span></td></tr>
+                        <tr><td>Enclosure</td><td>1</td><td>0</td><td><span class="chip">PO to supplier</span></td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+                {s.mock === 'track' && (
+                  <div class="cs-app">
+                    <div class="bar"><span>Customer account · Your orders</span><em>Illustrative data</em></div>
+                    <ol class="cs-track">
+                      <li class="done">Order acknowledged</li>
+                      <li class="done">Materials in stores</li>
+                      <li class="done">Built and tested</li>
+                      <li class="now">Despatched, serials recorded</li>
+                      <li>Installed and commissioned</li>
+                    </ol>
+                  </div>
+                )}
+                {s.mock === 'instrument' && (
+                  <div class="cs-app">
+                    <div class="bar"><span>Workspace · Installed instrument</span><em>Illustrative data</em></div>
+                    <div class="cs-inst">
+                      <div><span class="k">Model</span><strong>ACCURRA-S</strong></div>
+                      <div><span class="k">Serial</span><strong>Recorded at despatch</strong></div>
+                      <div><span class="k">Calibration</span><strong class="due">Due this month</strong></div>
+                      <div><span class="k">Contract</span><strong>Annual maintenance</strong></div>
+                    </div>
+                    <div class="cs-timeline"><span>Despatched</span><span>Commissioned</span><span>Service visit</span><span class="due">Calibration due</span></div>
+                  </div>
+                )}
+                {s.mock === 'tender' && (
+                  <div class="cs-app">
+                    <div class="bar"><span>Tender agent · Today</span><em>Illustrative example</em></div>
+                    <div class="cs-tender">
+                      <p class="t">“Supply, installation and commissioning of <mark>online oxygen analyser</mark>, range <mark>0–25 %</mark>, for <mark>nitrogen generation plant</mark>…”</p>
+                      <div class="m"><span class="k">Matched to</span><strong>Oxygen analyser, percent range</strong><span class="chip on">Catalogue part</span></div>
+                      <div class="m"><span class="k">Source</span><strong>Public tender portal</strong><span class="chip">New today</span></div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </article>
+        ))}
+
+        <div class="cs-nav">
+          <button type="button" class="btn ghost" data-step="-1">← Previous</button>
+          <button type="button" class="btn ghost" data-play aria-pressed="false">Play the journey</button>
+          <button type="button" class="btn" data-step="1">Next →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="live" class="ink cs-live">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="label"><b>02</b> / Try the live system</span>
+        <h2>Ask Sarvesh’s system a question. <em>It answers now.</em></h2>
+        <p class="lead">These panels call the live Sarvesh Analytics endpoint from your browser, the same one AI assistants connect to. Switch to the agent view to see exactly what a model receives.</p>
+      </div>
+
+      <div class="cs-console" data-view="human">
+        <div class="cs-console-head">
+          <div class="cs-tabs" role="tablist" aria-label="Live tools">
+            <button role="tab" aria-selected="true" data-tool="search">Search the knowledge</button>
+            <button role="tab" aria-selected="false" data-tool="select">Recommend an analyser</button>
+          </div>
+          <div class="cs-view" role="group" aria-label="View">
+            <button type="button" data-view="human" aria-pressed="true">Human view</button>
+            <button type="button" data-view="agent" aria-pressed="false">Agent view</button>
+          </div>
+        </div>
+
+        <form class="cs-form" data-form="search">
+          <label for="cs-q">What do you need to measure?</label>
+          <div class="row">
+            <input id="cs-q" name="query" value="moisture in natural gas" autocomplete="off" />
+            <button class="btn" type="submit">Ask <span class="arr">→</span></button>
+          </div>
+          <div class="cs-suggest">
+            {['oxygen in nitrogen blanketing', 'hydrogen purity', 'flue gas oxygen', 'dew point of compressed air'].map((q) => <button type="button" data-q={q}>{q}</button>)}
+          </div>
+        </form>
+
+        <form class="cs-form" data-form="select" hidden>
+          <div class="grid">
+            <div class="field"><label for="cs-gas">Gas</label>
+              <select id="cs-gas" name="gas">
+                <option value="oxygen">Oxygen</option><option value="moisture">Moisture</option><option value="H2">Hydrogen</option>
+                <option value="co">Carbon monoxide</option><option value="co2">Carbon dioxide</option><option value="methane">Methane</option>
+                <option value="flue">Flue gas</option><option value="Ar">Argon</option>
+              </select></div>
+            <div class="field" data-only="oxygen"><label for="cs-level">Level</label>
+              <select id="cs-level" name="level"><option value="trace">Trace (ppm)</option><option value="percent" selected>Percent</option><option value="purity">Purity</option></select></div>
+            <div class="field"><label for="cs-area">Area</label>
+              <select id="cs-area" name="area"><option value="safe">Safe area</option><option value="haz">Hazardous area</option></select></div>
+            <div class="field"><label for="cs-sample">Sample</label>
+              <select id="cs-sample" name="sample"><option value="clean">Clean and dry</option><option value="wet">Wet</option><option value="hot">Hot</option><option value="aggr">Aggressive</option></select></div>
+          </div>
+          <button class="btn" type="submit">Recommend <span class="arr">→</span></button>
+        </form>
+
+        <div class="cs-out" aria-live="polite">
+          <div class="cs-human"></div>
+          <pre class="cs-agent"><code></code></pre>
+        </div>
+        <p class="cs-fine">Live from sarveshanalytics.com/mcp over the Model Context Protocol. Recommendations are indicative; Sarvesh’s engineers confirm every selection.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="screens" class="cs-screens">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="label"><b>03</b> / Real screens</span>
+        <h2>The front door, <em>as buyers see it today.</em></h2>
+        <p class="lead">Captured from the live public site. The internal Workspace holds customer data, so it stays private.</p>
+      </div>
+    </div>
+    <div class="cs-strip" tabindex="0" aria-label="Screens from the live site, scroll sideways">
+      {shots.map(([src, alt, cap]) => (
+        <figure class="cs-browser">
+          <div class="bar"><i></i><i></i><i></i><span>sarveshanalytics.com</span></div>
+          <img src={src} alt={alt} width="1600" height="1000" loading="lazy" decoding="async" />
+          <figcaption>{cap}</figcaption>
+        </figure>
+      ))}
+      <figure class="cs-phone">
+        <img src="/case/sapl-phone.webp" alt="Application page on a phone" width="780" height="1688" loading="lazy" decoding="async" />
+        <figcaption>On a phone</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="discipline">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="label"><b>04</b> / How it ships</span>
+        <h2>Built like infrastructure, <em>because it is.</em></h2>
+        <p class="lead">A company’s operating core cannot have a bad day. Every release passes the same gates before it reaches a customer or a colleague.</p>
+      </div>
+      <ol class="cs-pipe">
+        {pipeline.map(([h, p], i) => (
+          <li><span class="label"><b>{String(i + 1).padStart(2, '0')}</b></span><strong>{h}</strong><p>{p}</p></li>
+        ))}
+      </ol>
+      <div class="cs-stack">
+        <span class="label">Runs on</span>
+        <span>Cloudflare Workers and D1</span><span>Passkeys and Cloudflare Access</span><span>Microsoft 365 for mail</span><span>Tally for the books</span><span>Model Context Protocol for AI</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="cs-status">
+    <div class="wrap">
+      <div class="doc" style="border-top:1px solid var(--ink)">
+        <span class="label"><b>■</b> / Where it stands</span>
+        <div>
+          <h2>Built. Now measured.</h2>
+          <p class="lead" style="font-size:19px">Building the system was the first half. The number that matters now is adoption: how much of the company’s real work runs through it, and what that does to speed, margin and service revenue.</p>
+          <p class="note">We will publish outcome figures here once they are measured and Sarvesh Analytics has approved them. Every number on this page today can be checked on the live site.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="yours" class="ink cta cs-yours drafting">
+    <div class="wrap">
+      <span class="label"><b>05</b> / Map it to your company</span>
+      <h2>What would this look like <em>for you?</em></h2>
+      <form class="cs-map" novalidate>
+        <fieldset>
+          <legend>Your company</legend>
+          <div class="cs-opts">
+            {[['maker', 'Maker of equipment or instruments'], ['distributor', 'Industrial distributor'], ['epc', 'EPC or engineering firm'], ['plant', 'Process plant']].map(([v, l], i) => (
+              <label><input type="radio" name="kind" value={v} checked={i === 0} /><span>{l}</span></label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>What would change the business most?</legend>
+          <div class="cs-opts">
+            {[['found', 'Being found by the right buyers'], ['quote', 'Faster, more accurate quotes'], ['stores', 'Stock and purchasing under control'], ['service', 'Service and installed base as revenue'], ['tenders', 'Winning tenders'], ['truth', 'One version of the truth']].map(([v, l], i) => (
+              <label><input type="checkbox" name="pain" value={v} checked={i === 1 || i === 5} /><span>{l}</span></label>
+            ))}
+          </div>
+        </fieldset>
+        <div class="cs-result" aria-live="polite"></div>
+      </form>
+    </div>
+  </section>
+
+  <script>
+    import { initCase } from '../../scripts/case.js';
+    initCase();
+  </script>
+</Base>

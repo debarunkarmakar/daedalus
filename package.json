@@ -1,0 +1,21 @@
+{
+  "name": "daedalus-site",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/rebase.mjs",
+    "preview": "wrangler dev --port 8795 --ip 127.0.0.1",
+    "deploy": "astro build && wrangler deploy"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.6",
+    "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource-variable/geist-mono": "^5.3.0",
+    "@fontsource-variable/newsreader": "^5.3.0",
+    "astro": "^7.4.13"
+  },
+  "devDependencies": {
+    "wrangler": "^4.168.0"
+  }
+}

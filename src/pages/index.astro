@@ -1,0 +1,170 @@
+---
+import Base from '../layouts/Base.astro';
+import Wing from '../components/Wing.astro';
+import { SITE } from '../data/site.js';
+
+const capabilities = [
+  {
+    id: 'front-door', n: '01', h: 'Digital front door',
+    value: 'Win more of the right work.',
+    p: 'A presence that engineers trust and AI assistants cite, built from the company’s own technical knowledge, so qualified demand arrives before a competitor is called.',
+  },
+  {
+    id: 'operating-system', n: '02', h: 'Operating core',
+    value: 'Run on one version of the truth.',
+    p: 'One system from enquiry to installed base, replacing the legacy ERP and the spreadsheets around it in stages, while the business keeps running.',
+  },
+  {
+    id: 'agents', n: '03', h: 'AI agents',
+    value: 'Put expertise to work at scale.',
+    p: 'Agents that read tenders, specifications and orders the way your best engineer would, each measured against your own data before it is trusted.',
+  },
+  {
+    id: 'plant-data', n: '04', h: 'Plant intelligence',
+    value: 'Decide from evidence, not memory.',
+    p: 'Instrument and service data tied to the same core, so a drifting reading becomes a planned intervention and the installed base becomes a business.',
+  },
+];
+
+const caseParts = [
+  ['A', 'A digital front door for engineers and AI search', 'Every product, application and specification in a form buyers and answer engines can use.'],
+  ['B', 'An operating core', 'One system from enquiry to installed base, replacing a legacy web office.'],
+  ['C', 'Customer and vendor portals', 'Orders, purchase orders and despatches handled where the data already lives.'],
+  ['D', 'A tender agent', 'Public tenders read daily and matched to the company’s own catalogue.'],
+];
+
+const principles = [
+  ['Engineering before intelligence', 'If a rule can do the job, a rule does it. Models are reserved for what rules cannot do: reading, matching, judging. Systems stay fast, explainable and cheap to run.'],
+  ['Measured, never demonstrated', 'Every agent is scored against labelled examples from your own business before it goes live. You see the number, not a demo.'],
+  ['Owned by the client', 'Code, data and infrastructure belong to the company from the first day. What we build is an asset on your balance sheet, not a dependency on ours.'],
+  ['Built for Indian industry', 'GST, Tally, GeM and state tender portals, MSME payment law. The context of Indian manufacturing is designed in from the start.'],
+];
+---
+<Base title="Home" description={SITE.description}>
+  <section class="hero first ink drafting">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div>
+          <span class="label"><b>■</b>&nbsp; Industrial AI · India</span>
+          <h1>Industrial AI, <em>engineered to hold.</em></h1>
+          <p class="lead">Daedalus rebuilds the operating core of industrial companies, the systems where their know-how, data and decisions live, and puts AI to work inside it.</p>
+          <div class="actions">
+            <a class="btn" href="/contact/">Begin a conversation <span class="arr">→</span></a>
+            <a class="btn ghost" href="/work/sarvesh-analytics/">Read the first case</a>
+          </div>
+        </div>
+        <figure class="fig">
+          <Wing />
+          <figcaption><span class="label">Fig. 01</span><span>A wing, after Daedalus. The feathers were never the hard part. The frame that holds them was.</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="thesis">
+    <div class="wrap">
+      <span class="label"><b>■</b>&nbsp; Our view</span>
+      <p class="statement">India’s best industrial companies hold decades of hard&#8209;won know&#8209;how. <em>Almost none of it lives in software.</em></p>
+      <div class="thesis-cols">
+        <p>It lives in a legacy ERP nobody trusts, in spreadsheets that hold the real numbers, and in a handful of people the business cannot afford to lose. AI cannot work on knowledge it cannot reach.</p>
+        <p>The companies that move that knowledge into systems their people use, and then put AI to work on it, will compound for decades. Those that buy pilots will not. Daedalus exists to build the first kind.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="label"><b>01</b> / Capabilities</span>
+        <h2>One operating core. <em>Four ways it creates value.</em></h2>
+      </div>
+      <ol class="caps">
+        {capabilities.map((x) => (
+          <li>
+            <a href={`/what-we-build/#${x.id}`}>
+              <span class="label"><b>{x.n}</b> / {x.h}</span>
+              <h3>{x.value}</h3>
+              <p>{x.p}</p>
+              <span class="go" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="ink">
+    <div class="wrap">
+      <div class="case">
+        <div>
+          <span class="label"><b>Case 001</b> / Sarvesh Analytics</span>
+          <h2 style="margin:20px 0 24px">An instrument maker, <em>rebuilt as software-first.</em></h2>
+          <p class="muted">Sarvesh Analytics designs and makes gas analysers for refineries, steel, power and industrial gases. Daedalus is rebuilding how it wins, quotes, buys and serves, while the business runs.</p>
+          <div class="actions" style="margin-top:32px">
+            <a class="btn" href="/work/sarvesh-analytics/">Read the case <span class="arr">→</span></a>
+          </div>
+        </div>
+        <div class="case-parts">
+          {caseParts.map(([n, h, p]) => (
+            <div><span class="n">{n}</span><span><strong>{h}</strong><p>{p}</p></span></div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="label"><b>02</b> / How we engage</span>
+        <h2>Diagnose. Rebuild. <em>Compound.</em></h2>
+        <p class="lead">Founders lead every engagement, from the first day on site to the last release.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="rule"></div>
+          <span class="label"><b>I</b></span>
+          <h3>Diagnose</h3>
+          <p>We trace how value moves through the business, from enquiry to cash to service, and show where software and AI change its economics.</p>
+        </div>
+        <div class="step">
+          <div class="rule"></div>
+          <span class="label"><b>II</b></span>
+          <h3>Rebuild</h3>
+          <p>We rebuild the operating core in stages. Nothing is switched off until the new system has proven itself on live work.</p>
+        </div>
+        <div class="step">
+          <div class="rule"></div>
+          <span class="label"><b>III</b></span>
+          <h3>Compound</h3>
+          <p>We stay as a long-term partner, adding intelligence where the evidence supports it, so the system is worth more every year.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="label"><b>03</b> / Principles</span>
+        <h2>Fly the middle course.</h2>
+        <p class="lead">Daedalus told Icarus to fly neither too low nor too high. It remains the best counsel for AI in industry.</p>
+      </div>
+      <ul class="principles">
+        {principles.map(([h, p], i) => (
+          <li><span class="label"><b>{String(i + 1).padStart(2, '0')}</b></span><h3>{h}</h3><p>{p}</p></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="cta ink drafting">
+    <div class="wrap">
+      <span class="label"><b>■</b>&nbsp; Selective by design</span>
+      <h2>We partner with a few industrial companies at a time. <em>Perhaps yours.</em></h2>
+      <div class="actions">
+        <a class="btn" href="/contact/">Begin a conversation <span class="arr">→</span></a>
+      </div>
+    </div>
+  </section>
+</Base>

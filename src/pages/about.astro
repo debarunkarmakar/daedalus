@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/site.js';
+---
+<Base title="About" description="Why Daedalus exists, what the name means, and who builds it. An industrial AI transformation company based in Pune, India.">
+  <section class="page-head first ink drafting">
+    <div class="wrap">
+      <span class="label"><b>■</b>&nbsp; About</span>
+      <h1>Named for the craftsman, <em>not the one who fell.</em></h1>
+      <p class="lead">In the Greek story, Daedalus built what no one else could: the labyrinth, the wings. He also told his son to fly the middle course, low enough that the sun would not melt the wax, high enough that the sea would not soak the feathers. Icarus flew too high. Daedalus landed.</p>
+    </div>
+  </section>
+
+  <div class="wrap" style="padding-bottom:clamp(64px,9vw,120px)">
+    <div class="doc">
+      <span class="label"><b>01</b> / Why we exist</span>
+      <div class="prose">
+        <h2 style="margin-top:0">India’s industrial companies deserve better than pilots.</h2>
+        <p>The makers, distributors and plants that keep Indian industry running are some of its best-run businesses. Their know-how is deep. Their software is not. Most run on a legacy ERP, a lot of Excel, and a few people who hold everything together.</p>
+        <p>Large consultancies sell them recommendations. Software vendors sell them a product designed for someone else. AI startups sell them a demonstration. What they rarely get is a partner that comes to the plant, understands the work, and builds the system the business actually runs on.</p>
+        <p>That is Daedalus. We do the unglamorous part first, one source of truth that people actually use. Then we put AI to work on top of it, measured, where it pays.</p>
+      </div>
+    </div>
+    <div class="doc">
+      <span class="label"><b>02</b> / Who builds it</span>
+      <div class="prose">
+        <h2 style="margin-top:0">Senior people, start to finish.</h2>
+        <p>Daedalus was founded in Pune by {SITE.founder}. Before it had a name, the work was already under way at Sarvesh Analytics, a gas analyser maker in Pune, where we built its digital front door, its operating core, its portals and its tender agent.</p>
+        <p>We partner with a few companies at a time, so each one works directly with the people who designed its system.</p>
+      </div>
+    </div>
+    <div class="doc">
+      <span class="label"><b>03</b> / Commitments</span>
+      <div class="prose">
+        <ul style="margin-top:0">
+          <li><strong>Intelligence only where it earns its place.</strong> If a rule does the job, you get the rule.</li>
+          <li><strong>No lock-in.</strong> Your code, data and infrastructure are yours from the first day.</li>
+          <li><strong>Nothing we cannot prove.</strong> Every figure we publish or propose is measured.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <section class="cta ink drafting">
+    <div class="wrap">
+      <span class="label"><b>■</b>&nbsp; Talk to us</span>
+      <h2>Let’s see what <em>your plant runs on.</em></h2>
+      <div class="actions"><a class="btn" href="/contact/">Begin a conversation <span class="arr">→</span></a></div>
+    </div>
+  </section>
+</Base>

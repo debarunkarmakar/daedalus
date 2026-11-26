@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/site.js';
+const endpoint = SITE.contactEndpoint;
+---
+<Base title="Contact" description="Begin a conversation with Daedalus. We partner with a few industrial companies at a time; a founder reads every note and replies personally.">
+  <section class="page-head first ink drafting">
+    <div class="wrap">
+      <span class="label"><b>■</b>&nbsp; Contact</span>
+      <h1>Begin a <em>conversation.</em></h1>
+      <p class="lead">Daedalus partners with a few industrial companies at a time. Tell us about yours and what you want to change. A founder reads every note and replies personally.</p>
+    </div>
+  </section>
+  <div class="wrap" style="padding-bottom:clamp(64px,9vw,120px)">
+    <div class="doc">
+      <span class="label"><b>■</b> / Introduction</span>
+      <form class="form" id="contact" method="post" action={endpoint || undefined} data-live={endpoint ? "true" : "false"} novalidate>
+        <div class="field"><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required maxlength="120" /></div>
+        <div class="field"><label for="f-role">Title</label><input id="f-role" name="role" autocomplete="organization-title" maxlength="120" /></div>
+        <div class="field"><label for="f-company">Company</label><input id="f-company" name="company" autocomplete="organization" required maxlength="160" /></div>
+        <div class="field"><label for="f-email">Work email</label><input id="f-email" name="email" type="email" autocomplete="email" required maxlength="200" /></div>
+        <div class="field"><label for="f-phone">Phone <span class="opt">(optional)</span></label><input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" /></div>
+        <div class="field">
+          <label for="f-interest">Area of interest</label>
+          <select id="f-interest" name="interest">
+            <option value="unsure">The whole operating core</option>
+            <option value="front-door">Digital front door</option>
+            <option value="operating-system">Operating core</option>
+            <option value="agents">AI agents</option>
+            <option value="plant-data">Plant intelligence</option>
+          </select>
+        </div>
+        <div class="field full"><label for="f-msg">What would you like to change?</label><textarea id="f-msg" name="message" required maxlength="4000" placeholder="A few lines about the company and what you want it to do better."></textarea></div>
+        <div class="hp" aria-hidden="true"><label for="f-web">Leave empty</label><input id="f-web" name="website" tabindex="-1" autocomplete="off" /></div>
+        <div class="full"><button class="btn" type="submit" disabled={!endpoint}>Send <span class="arr">→</span></button></div>
+        <p class="form-status" role="status" aria-live="polite">{!endpoint && "Our enquiry desk is being connected. Please check back shortly."}</p>
+      </form>
+    </div>
+  </div>
+  <script>
+    const form = document.getElementById('contact') as HTMLFormElement;
+    const status = form.querySelector('.form-status') as HTMLElement;
+    // Prefill from the case study's "map it to your company" step.
+    const q = new URLSearchParams(location.search);
+    const note = q.get('note');
+    const interest = q.get('interest');
+    if (note) (form.elements.namedItem('message') as HTMLTextAreaElement).value = note.slice(0, 4000);
+    if (interest) {
+      const sel = form.elements.namedItem('interest') as HTMLSelectElement;
+      if ([...sel.options].some((o) => o.value === interest)) sel.value = interest;
+    }
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (form.dataset.live !== 'true') return;
+      if (!form.checkValidity()) {
+        const bad = form.querySelector(':invalid') as HTMLElement | null;
+        status.className = 'form-status err';
+        status.textContent = 'Please add your name, company, a valid work email and a short note.';
+        bad?.focus();
+        return;
+      }
+      const btn = form.querySelector('button') as HTMLButtonElement;
+      btn.disabled = true;
+      status.className = 'form-status';
+      status.textContent = 'Sending…';
+      try {
+        const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { accept: 'application/json' } });
+        if (!res.ok) throw new Error(String(res.status));
+        form.reset();
+        status.className = 'form-status ok';
+        status.textContent = 'Thank you. A founder will read your note and reply personally.';
+      } catch {
+        status.className = 'form-status err';
+        status.textContent = 'That did not go through. Please try again in a minute.';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</Base>

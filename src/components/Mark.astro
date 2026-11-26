@@ -1,0 +1,7 @@
+---
+// The Daedalus mark: a square labyrinth that resolves to a single path.
+const { size = 22, title } = Astro.props;
+---
+<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" role={title ? 'img' : undefined} aria-hidden={title ? undefined : 'true'} aria-label={title}>
+  <path d="M2 22V2h20v20H6V6h12v12h-8v-8h4v4" />
+</svg>
