@@ -39,12 +39,16 @@ for (const p of PAGES) {
     expect(errors).toEqual([]);
   });
 
-  test(`/${p} fits a phone without sideways scrolling`, async ({ page }) => {
+  test(`/${p} fits a phone without sideways scrolling and passes accessibility checks there`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await mockMcp(page);
     await page.goto(p);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
+    // Accessibility at phone size too, after scrolling through so lazy content is present.
+    await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 30)); } scrollTo(0, 0); });
+    const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
   });
 }
 

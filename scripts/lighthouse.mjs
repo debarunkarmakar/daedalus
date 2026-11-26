@@ -9,7 +9,9 @@ const args = process.argv.slice(2);
 const base = (args.find((a) => !a.startsWith('--') && a !== args[args.indexOf('--out') + 1]) || 'https://debarunkarmakar.github.io/daedalus/').replace(/\/?$/, '/');
 const out = args.includes('--out') ? args[args.indexOf('--out') + 1] : null;
 const assert = args.includes('--assert');
-const BUDGET = { perf: 90, a11y: 100, bp: 95, seo: 100, cls: 0.05 };
+// Accessibility is gated by axe in the Playwright tests (desktop and phone); Lighthouse's copy of axe
+// misreads one heading on Linux CI, so its score is reported here but not enforced.
+const BUDGET = { perf: 90, bp: 95, seo: 100, cls: 0.05 };
 const pages = ['', 'what-we-build/', 'work/sarvesh-analytics/', 'approach/', 'about/', 'contact/'];
 
 const chrome = await chromeLauncher.launch({
@@ -39,7 +41,7 @@ for (const p of pages) {
     kb: Math.round(a['total-byte-weight'].numericValue / 1024),
     failing: ['accessibility', 'seo', 'best-practices'].flatMap((c) => lhr.categories[c].auditRefs)
       .map((r) => a[r.id]).filter((x) => x && x.score === 0)
-      .map((x) => `${x.id} (${(x.details?.items || []).slice(0, 3).map((i) => `${i.node?.selector} :: ${(i.node?.explanation || '').replace(/s+/g, ' ').slice(0, 220)}`).join(' ;; ')})`),
+      .map((x) => `${x.id} (${(x.details?.items || []).slice(0, 3).map((i) => `${i.node?.selector} :: ${(i.node?.explanation || '').replace(/\s+/g, ' ').slice(0, 220)}`).join(' ;; ')})`),
   });
 }
 await chrome.kill();
@@ -49,7 +51,6 @@ if (out) writeFileSync(out, JSON.stringify(rows, null, 2));
 if (assert) {
   const misses = rows.flatMap((r) => [
     r.perf < BUDGET.perf && `${r.page} performance ${r.perf} < ${BUDGET.perf}`,
-    r.a11y < BUDGET.a11y && `${r.page} accessibility ${r.a11y} < ${BUDGET.a11y}`,
     r.bp < BUDGET.bp && `${r.page} best practices ${r.bp} < ${BUDGET.bp}`,
     r.seo < BUDGET.seo && `${r.page} SEO ${r.seo} < ${BUDGET.seo}`,
     r.cls > BUDGET.cls && `${r.page} layout shift ${r.cls} > ${BUDGET.cls}`,
