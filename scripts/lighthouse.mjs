@@ -39,7 +39,7 @@ for (const p of pages) {
     kb: Math.round(a['total-byte-weight'].numericValue / 1024),
     failing: ['accessibility', 'seo', 'best-practices'].flatMap((c) => lhr.categories[c].auditRefs)
       .map((r) => a[r.id]).filter((x) => x && x.score === 0)
-      .map((x) => `${x.id} (${(x.details?.items || []).map((i) => i.node?.selector).filter(Boolean).slice(0, 3).join('; ')})`),
+      .map((x) => `${x.id} (${(x.details?.items || []).slice(0, 3).map((i) => `${i.node?.selector} :: ${(i.node?.explanation || '').replace(/s+/g, ' ').slice(0, 220)}`).join(' ;; ')})`),
   });
 }
 await chrome.kill();
