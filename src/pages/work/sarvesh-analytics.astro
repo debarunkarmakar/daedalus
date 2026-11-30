@@ -112,6 +112,16 @@ const pipeline = [
   ['Live checks', 'The live site is checked after every release, and backed up nightly.'],
 ];
 
+// ACCURRA Connect: what the plant software does. Capabilities only; no outcome figures until measured and approved.
+const connectFeats = [
+  ['One screen per plant', 'Every analyser on an RS-485 line, each at its own station address. One that stops answering is retried in the background, so it never slows the others.'],
+  ['Alarms someone owns', 'An alarm bar on every screen, acknowledged by a person and recorded. Sound, desktop alerts and a full-screen control-room display.'],
+  ['Calibration, guided', 'The analyser’s own remote-calibration protocol, step by step, with a stability check. Every calibration is recorded, including ones done at the analyser’s panel, and due dates follow.'],
+  ['Reports that write themselves', 'Daily and shift PDFs: a summary for each analyser, the chart with its setpoints, and every alarm with its duration and peak.'],
+  ['Built from a six-page manual', 'The manual contradicts itself on register addressing. The software tries each convention and keeps the one the analyser’s own status word confirms. A simulator that follows the manual’s rules runs every test.'],
+  ['Commissioned from anywhere', 'A diagnostic report records every register and every byte on the wire, so the first test at a site can be read and fixed remotely.'],
+];
+
 const shots = [
   ['/case/sapl-home.webp', 'Home page of sarveshanalytics.com', 'Home: start from what you need to measure'],
   ['/case/sapl-application.webp', 'Application page for nitrogen blanketing', 'One page per measurement problem'],
@@ -120,7 +130,7 @@ const shots = [
   ['/case/sapl-learn.webp', 'Learning centre', 'Learning centre: lessons, calculators, glossary'],
 ];
 ---
-<Base title="Sarvesh Analytics case" description="How Daedalus is rebuilding Sarvesh Analytics, a Pune gas analyser maker: digital front door, operating core, portals and a tender agent. Try the live system.">
+<Base title="Sarvesh Analytics case" description="Daedalus is rebuilding Sarvesh Analytics, a Pune gas analyser maker: front door, operating core, portals, tender agent and plant software. Try it live.">
   <section class="page-head first ink drafting cs-hero">
     <div class="wrap">
       <span class="label"><b>Case 001</b> / Sarvesh Analytics · Pune</span>
@@ -137,6 +147,7 @@ const shots = [
         <a href="#journey">The life of an enquiry</a>
         <a href="#live">Try the live system</a>
         <a href="#screens">Real screens</a>
+        <a href="#connect">In the plant</a>
         <a href="#discipline">How it ships</a>
         <a href="#yours">Map it to your company</a>
       </nav>
@@ -360,10 +371,57 @@ const shots = [
     </div>
   </section>
 
+  <section id="connect" class="ink cs-connect">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="label"><b>04</b> / In the plant</span>
+        <h2>Every analyser on the line, <em>on one screen.</em></h2>
+        <p class="lead">Sarvesh’s ACCURRA gas analysers talk Modbus. ACCURRA Connect turns that into a plant system: live readings from every analyser on a line, alarms that someone owns, calibration guided step by step, and reports that write themselves.</p>
+      </div>
+
+      <div class="cn-demo">
+        <div class="cn-bar"><span><b>ACCURRA Connect</b> · Plant</span><em>Simulated analysers · illustrative data</em></div>
+        <div class="cn-alarm" role="status" aria-live="polite" hidden>
+          <span class="cn-alarm-ico" aria-hidden="true">!</span>
+          <span class="cn-alarm-text"></span>
+          <button type="button" class="cn-ack">Acknowledge</button>
+        </div>
+        <div class="cn-cards">
+          {[['o2', 'Furnace 1 · O2', 'Oxygen'], ['co', 'Stack · CO', 'Carbon monoxide'], ['h2o', 'Dryer outlet · Moisture', 'Moisture']].map(([id, name, gas]) => (
+            <article class="cn-card" data-id={id}>
+              <div class="cn-top"><strong>{name}</strong><span class="cn-state">Normal</span></div>
+              <span class="cn-gas">{gas}</span>
+              <div class="cn-val"><span class="v">—</span><span class="u"></span></div>
+              <canvas class="cn-spark" aria-hidden="true"></canvas>
+              <div class="cn-foot"><span>Alarm 1 <b data-k="a1">—</b></span><span>Alarm 2 <b data-k="a2">—</b></span><span>Calibration <b data-k="cal">—</b></span></div>
+            </article>
+          ))}
+        </div>
+        <div class="cn-cal" hidden>
+          <ol class="cn-steps"><li>Enter calibration</li><li>Zero gas</li><li>Span gas</li><li>Done</li></ol>
+          <p class="cn-cal-text" aria-live="polite"></p>
+          <div class="cn-stab"><span class="cn-stab-bar" aria-hidden="true"><i></i></span><span class="cn-stab-txt">Settling</span></div>
+        </div>
+        <div class="cn-controls">
+          <button type="button" class="btn" data-act="excursion">Push the stack CO past its alarms <span class="arr">→</span></button>
+          <button type="button" class="btn ghost" data-act="calibrate">Calibrate the furnace O2</button>
+        </div>
+        <h3 class="cn-log-h">Events</h3>
+        <ol class="cn-log"></ol>
+      </div>
+      <noscript><p class="cs-fine">The demonstration needs JavaScript.</p></noscript>
+
+      <ul class="cn-feats">
+        {connectFeats.map(([h, p]) => <li><strong>{h}</strong><p>{p}</p></li>)}
+      </ul>
+      <p class="cn-status"><span class="label">Where it stands</span> Built and tested against a simulator of the analyser’s protocol. Next: the first test on a real analyser, sign-in and roles for the plant network, and a live feed into the plant’s control system over OPC UA and Modbus TCP.</p>
+    </div>
+  </section>
+
   <section id="discipline">
     <div class="wrap">
       <div class="sec-head">
-        <span class="label"><b>04</b> / How it ships</span>
+        <span class="label"><b>05</b> / How it ships</span>
         <h2>Built like infrastructure, <em>because it is.</em></h2>
         <p class="lead">A company’s operating core cannot have a bad day. Every release passes the same gates before it reaches a customer or a colleague.</p>
       </div>
@@ -394,7 +452,7 @@ const shots = [
 
   <section id="yours" class="ink cta cs-yours drafting">
     <div class="wrap">
-      <span class="label"><b>05</b> / Map it to your company</span>
+      <span class="label"><b>06</b> / Map it to your company</span>
       <h2>What would this look like <em>for you?</em></h2>
       <form class="cs-map" novalidate>
         <fieldset>

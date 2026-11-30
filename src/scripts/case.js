@@ -21,6 +21,16 @@ export function initCase() {
   const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 200));
   initStepper();
   idle(() => initMap());
+  // The ACCURRA Connect demo is loaded only when the reader gets near it, so it costs nothing at start-up.
+  const connect = document.querySelector('.cs-connect');
+  if (connect) {
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      import('./connect.js').then((m) => m.initConnect(connect));
+    }, { rootMargin: '600px 0px' });
+    io.observe(connect);
+  }
   // A prerendered page should not call the live system until someone actually opens it.
   const live = () => idle(() => initConsole());
   if (document.prerendering) document.addEventListener('prerenderingchange', live, { once: true });

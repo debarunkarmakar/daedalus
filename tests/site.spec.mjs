@@ -117,6 +117,24 @@ test('case study: live console fails gracefully', async ({ page }) => {
   await expect(page.locator('.cs-human')).toContainText('did not answer');
 });
 
+test('case study: ACCURRA Connect demo raises, acknowledges and calibrates', async ({ page }) => {
+  await mockMcp(page);
+  await page.goto('work/sarvesh-analytics/');
+  await page.locator('.cs-connect').evaluate((el) => { el.dataset.speed = '8'; });
+  await page.locator('#connect .cn-demo').scrollIntoViewIfNeeded();
+  await expect(page.locator('.cn-card[data-id=co] .v')).not.toHaveText('—');
+  await expect(page.locator('.cn-alarm')).toBeHidden();
+  await page.getByRole('button', { name: /Push the stack CO past its alarms/ }).click();
+  await expect(page.locator('.cn-alarm')).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator('.cn-card[data-id=co] .cn-state')).toHaveText(/Alarm [12]/);
+  await page.getByRole('button', { name: 'Acknowledge' }).click();
+  await expect(page.locator('.cn-log')).toContainText('acknowledged by the operator');
+  await page.getByRole('button', { name: 'Calibrate the furnace O2' }).click();
+  await expect(page.locator('.cn-card[data-id=o2] .cn-state')).toHaveText('Calibrating');
+  await expect(page.locator('.cn-cal-text')).toContainText('Calibration complete', { timeout: 20_000 });
+  await expect(page.locator('.cn-log')).toContainText('zero accepted');
+});
+
 test('map it to your company → prefilled contact form', async ({ page }) => {
   await mockMcp(page);
   await page.goto('work/sarvesh-analytics/');
